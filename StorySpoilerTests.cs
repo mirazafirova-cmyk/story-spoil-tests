@@ -11,7 +11,7 @@ namespace StorySpoilerTests
     public class StorySpoilerTests
     {
         private RestClient client;
-        private static string createdStoryId;
+        private static string? createdStoryId;
         private const string BaseUrl = "http://144.91.123.158:100";
 
         [OneTimeSetUp]
@@ -29,7 +29,7 @@ namespace StorySpoilerTests
 
         private string GetJwtToken(string username, string password)
         {
-            var loginClient = new RestClient(BaseUrl);
+            using var loginClient = new RestClient(BaseUrl);
             var request = new RestRequest("/api/User/Authentication", Method.Post);
             request.AddJsonBody(new { userName = username, password = password });
 
@@ -61,6 +61,7 @@ namespace StorySpoilerTests
 
             createdStoryId = responseData!.StoryId!;
         }
+
         [Test, Order(2)]
         public void EditStory_CreatedStory_ShouldReturnOk()
         {
@@ -80,6 +81,7 @@ namespace StorySpoilerTests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(responseData?.Msg, Is.EqualTo("Successfully edited"));
         }
+
         [Test, Order(3)]
         public void GetAllStories_ShouldReturnNonEmptyArray()
         {
@@ -91,6 +93,7 @@ namespace StorySpoilerTests
             var stories = JsonSerializer.Deserialize<List<object>>(response.Content!);
             Assert.That(stories, Is.Not.Null.And.Not.Empty);
         }
+
         [Test, Order(4)]
         public void DeleteStory_CreatedStory_ShouldReturnOk()
         {
@@ -101,6 +104,7 @@ namespace StorySpoilerTests
             Assert.That(response.StatusCode, Is.EqualTo(HttpStatusCode.OK));
             Assert.That(responseData?.Msg, Is.EqualTo("Deleted successfully!"));
         }
+
         [Test, Order(5)]
         public void CreateStory_WithoutRequiredFields_ShouldReturnBadRequest()
         {
